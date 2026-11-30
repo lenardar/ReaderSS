@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.local
+.DS_Store
+.playwright-cli/
+.delta/
+output/
+
+# Per-deployment Wrangler configuration.
+wrangler.toml
+wrangler.local.toml
+wrangler.local.jsonc
+
+# OPML exports carry per-user tokens: a PubMed saved-search URL is itself the
+# credential for that search, so an exported subscription list is not shareable
+# even though it looks like plain configuration.
+*.opml
+*.opml.xml
+
+# Local D1 dumps / exports.
+*.sqlite
+*.sqlite3
+*.db
+/*.sql
+backup.sql

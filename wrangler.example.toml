@@ -1,0 +1,45 @@
+# Alternative TOML configuration template. The canonical Worker configuration
+# in this project is wrangler.jsonc; database_id is an identifier, not a secret.
+#
+#   cp wrangler.example.toml wrangler.local.toml
+#   npx wrangler d1 create readerss-db --config wrangler.local.toml
+#
+# Set database_id in your local copy, then pass --config wrangler.local.toml
+# to Wrangler commands that access your Cloudflare account.
+name = "readerss"
+main = "worker/index.ts"
+compatibility_date = "2026-08-18"
+compatibility_flags = ["global_fetch_strictly_public"]
+
+[ai]
+binding = "AI"
+
+[vars]
+AI_PROVIDER = "workers-ai"
+
+# Explicitly remove any previously deployed automatic refresh schedule.
+[triggers]
+crons = []
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Binding name must stay "DB" — the Functions read env.DB.
+[[d1_databases]]
+binding = "DB"
+database_name = "readerss-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "./migrations"
+
+# Configure these as Worker Secrets, never in this file:
+#   READER_USERNAME
+#   READER_PASSWORD  (or READER_PASSWORD_HASH)
+#   SESSION_SECRET
+#   AI_API_KEY
+#
+# Non-secret Worker variables can be set in the dashboard, or here:
+#   AI_BASE_URL  (up to the version segment, e.g. https://api.example.com/v1)
+#   AI_MODEL

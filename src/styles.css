@@ -1,0 +1,1639 @@
+/* ==========================================================================
+   readerss workspace
+   Chrome is system sans. Pages can still switch to serif for long reading.
+   Accent is a single work-blue; selection is a wash, never a left rule.
+   ========================================================================== */
+
+:root {
+  --canvas: #ffffff;
+  --sidebar: #f7f6f3;
+  --list: #ffffff;
+  --paper: #ffffff;
+  --raised: #ffffff;
+  --hover: rgba(55, 53, 47, .08);
+  --press: rgba(55, 53, 47, .12);
+
+  --ink: #37352f;
+  --ink-soft: #6b6a67;
+  --ink-muted: #9b9a97;
+
+  --rule: #e9e9e7;
+  --rule-strong: #d3d2ce;
+
+  --accent: #2383e2;
+  --accent-hot: #0b6bcb;
+  --accent-deep: #185fa5;
+  --accent-wash: rgba(35, 131, 226, .09);
+  --olive: #0f7b6c;
+  --olive-wash: #e7f3f0;
+  --danger: #d44c47;
+
+  --serif: 'Source Serif 4', 'Noto Serif SC', Georgia, 'Songti SC', serif;
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+
+  --t-label: 12px;
+  --t-meta: 12px;
+  --t-ui: 14px;
+  --t-ui-lg: 14px;
+  --t-body: 14px;
+  --t-card: 15px;
+  --t-sub: 20px;
+  --t-h2: 16px;
+  --t-h1: clamp(28px, 3vw, 40px);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 40px;
+  --s9: 56px;
+  --s10: 72px;
+
+  --r: 6px;
+  --rail: 244px;
+  --chrome-h: 45px;
+  --ease: cubic-bezier(.25, 1, .5, 1);
+  --shadow: 0 4px 18px rgba(15, 15, 15, .08), 0 0 0 1px rgba(15, 15, 15, .04);
+
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+/* Dark — note accent-deep goes LIGHTER than accent here, or the emphasis
+   hierarchy inverts and "deep" reads as recessed instead of emphatic. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --canvas: #191919;
+    --sidebar: #202020;
+    --list: #191919;
+    --paper: #191919;
+    --raised: #2f2f2f;
+    --hover: rgba(255, 255, 255, .055);
+    --press: rgba(255, 255, 255, .09);
+
+    --ink: #ffffff;
+    --ink-soft: #c2c1bd;
+    --ink-muted: #9b9a97;
+
+    --rule: #2f2f2f;
+    --rule-strong: #3f3f3f;
+
+    --accent: #4da3ee;
+    --accent-hot: #79c0f8;
+    --accent-deep: #79c0f8;
+    --accent-wash: rgba(77, 163, 238, .16);
+    --olive: #4dab9a;
+    --olive-wash: #1c2d29;
+    --danger: #e36b66;
+
+    --shadow: 0 8px 28px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --canvas: #191919;
+  --sidebar: #202020;
+  --list: #191919;
+  --paper: #191919;
+  --raised: #2f2f2f;
+  --hover: rgba(255, 255, 255, .055);
+  --press: rgba(255, 255, 255, .09);
+
+  --ink: #ffffff;
+  --ink-soft: #c2c1bd;
+  --ink-muted: #9b9a97;
+
+  --rule: #2f2f2f;
+  --rule-strong: #3f3f3f;
+
+  --accent: #4da3ee;
+  --accent-hot: #79c0f8;
+  --accent-deep: #79c0f8;
+  --accent-wash: rgba(77, 163, 238, .16);
+  --olive: #4dab9a;
+  --olive-wash: #1c2d29;
+  --danger: #e36b66;
+
+  --shadow: 0 8px 28px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+
+/* --- Base ---------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; min-width: 320px; margin: 0; }
+body { background: var(--canvas); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { color: inherit; }
+a { color: inherit; }
+svg { flex: 0 0 auto; }
+
+/* Numerals never reflow when counts tick over. */
+time, em, .result-count, .feed-button em, .nav-button em { font-variant-numeric: tabular-nums; }
+
+button:focus-visible, input:focus-visible, textarea:focus-visible,
+select:focus-visible, a:focus-visible, [role='button']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+::selection { color: var(--ink); background: var(--accent-wash); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .8s linear infinite; }
+
+/* --- Shell: independent panes --------------------------------------------- */
+
+.app-shell {
+  display: grid;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  transition: grid-template-columns .42s var(--ease);
+}
+.app-shell { grid-template-columns: var(--rail) minmax(0, 1fr); }
+.app-shell[data-sidebar-open='false'] { grid-template-columns: 0 minmax(0, 1fr); }
+
+.main-workspace { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; background: var(--paper); }
+
+.reading-columns {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  transition: grid-template-columns .42s var(--ease);
+}
+.reading-columns { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+[data-list-open='false'] .reading-columns { grid-template-columns: 0 minmax(0, 1fr); }
+
+/* A collapsed column is still tabbable if it is only clipped, which strands
+   focus off-screen. `visibility` genuinely removes it — delayed so the pane
+   stays painted while it slides out, and instant on the way back in. */
+.sidebar-inner, .list-inner { visibility: visible; transition: visibility 0s linear 0s; }
+.app-shell[data-sidebar-open='false'] .sidebar-inner,
+.app-shell[data-list-open='false'] .list-inner {
+  visibility: hidden;
+  transition-delay: .42s;
+}
+
+/* --- Sidebar ------------------------------------------------------------- */
+
+.sidebar {
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--sidebar);
+  border-right: 1px solid var(--rule);
+}
+/* Fixed inner width so the column slides out of frame instead of squashing
+   its own contents on the way. Tight top padding — with no wordmark up there,
+   generous space just reads as an empty gap. */
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  width: var(--rail);
+  height: 100%;
+  padding: 12px 8px 16px;
+}
+
+.sidebar-nav { display: grid; gap: 1px; }
+.nav-button, .feed-button, .sidebar-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.nav-button {
+  gap: var(--s2);
+  padding: 6px 8px;
+  border-radius: var(--r);
+  color: var(--ink-soft);
+  font-size: var(--t-ui);
+}
+.nav-button:hover { color: var(--ink); background: var(--hover); }
+.nav-button.active {
+  color: var(--ink);
+  background: var(--hover);
+  font-weight: 510;
+}
+.nav-icon { display: inline-grid; place-items: center; width: 18px; color: var(--ink-muted); }
+.nav-button.active .nav-icon { color: var(--ink); }
+.nav-button em, .feed-button em {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+  font-style: normal;
+}
+
+/* Section marker: label, a hairline running out to the margin, then the filter
+   toggle sitting on the right where the feed counts line up. */
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: var(--s5) 8px var(--s1);
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+  font-weight: 510;
+}
+.sidebar-heading i { flex: 1; height: 1px; background: var(--rule); }
+
+/* Read state lives here rather than in the sidebar so it composes with whichever
+   feed is selected: 「某个源 + 未读」. */
+.list-filters {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin: 0 var(--s6) var(--s2);
+}
+.read-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r);
+  background: var(--hover);
+}
+.read-tab {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ink-muted);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+  cursor: pointer;
+  transition: color .15s, background .15s;
+}
+.read-tab:hover { color: var(--ink); }
+.read-tab.active { color: var(--ink); background: var(--raised); box-shadow: 0 0 0 1px var(--rule); }
+
+.bulk-action {
+  flex: none;
+  padding: 0;
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: color .15s;
+}
+.bulk-action:hover:not(:disabled) { color: var(--accent-deep); }
+.bulk-action:disabled { opacity: .4; cursor: default; }
+
+/* Only rendered past a dozen feeds — below that, scanning is faster than
+   typing and the box is just another thing in the way. */
+.feed-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 4px var(--s2);
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  background: var(--hover);
+  color: var(--ink-muted);
+  transition: border-color .15s, background .15s;
+}
+.feed-search:focus-within { background: var(--raised); border-color: var(--accent); }
+.feed-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--t-ui);
+}
+.feed-search input::placeholder { color: var(--ink-muted); }
+.feed-search button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.feed-search button:hover { color: var(--accent); }
+
+/* Flex column, not grid: a grid in a shrinking flex parent compresses its rows
+   to fit and eats the row padding, which is what made a long feed list read as
+   one solid block. Flex rows keep their height and the list scrolls instead.
+   The bottom padding matches the mask, so the fade always lands on empty space
+   rather than slicing the last row in half. */
+.feed-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  padding-bottom: 14px;
+  overflow-y: auto;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+  scrollbar-width: thin;
+}
+.feed-button {
+  flex: none;
+  gap: var(--s3);
+  padding: 5px 8px;
+  border-radius: var(--r);
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--t-ui);
+  line-height: 1.4;
+}
+.feed-button.has-unread { color: var(--ink); }
+.feed-button:hover, .feed-button.active { color: var(--ink); background: var(--hover); }
+.feed-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-button.active .feed-name { color: var(--ink); font-weight: 510; }
+.feed-button.has-unread em { color: var(--ink-soft); }
+
+/* OPML folders. The caret rotates rather than swapping glyphs, so the row does
+   not shift when a group opens. */
+.feed-group { display: flex; flex: none; flex-direction: column; gap: 1px; }
+.feed-group + .feed-group { margin-top: var(--s3); }
+.feed-group-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--r);
+  color: var(--ink-muted);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+  font-weight: 510;
+  cursor: pointer;
+  text-align: left;
+}
+.feed-group-heading:hover { color: var(--ink); }
+.feed-group-heading span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-group-heading em {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: var(--t-label);
+  font-style: normal;
+}
+.feed-group-caret { color: var(--ink-muted); transform: rotate(90deg); transition: transform .18s var(--ease); }
+.feed-group-heading.closed .feed-group-caret { transform: rotate(0deg); }
+/* Indented so a feed reads as belonging to the folder above it. */
+.feed-group .feed-button { padding-left: var(--s5); }
+.source-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--hover);
+  font-size: 11px;
+  font-weight: 600;
+}
+.reader-source .source-avatar {
+  background: var(--accent-wash);
+  color: var(--accent-deep);
+}
+.muted-copy { margin: var(--s2) var(--s3); color: var(--ink-muted); font-size: var(--t-ui); line-height: 1.7; }
+
+.sidebar-bottom {
+  display: grid;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.sidebar-link {
+  gap: var(--s2);
+  padding: 6px 8px;
+  border-radius: var(--r);
+  color: var(--ink-soft);
+  font-size: var(--t-ui);
+}
+.sidebar-link:hover { color: var(--ink); background: var(--hover); }
+.sidebar-link svg { color: var(--ink-muted); }
+.sidebar-link:hover svg { color: var(--accent); }
+
+/* --- Article list -------------------------------------------------------- */
+
+.article-list-pane {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--list);
+  border-right: 1px solid var(--rule);
+}
+.list-inner {
+  display: flex;
+  flex-direction: column;
+  min-width: 340px;
+  height: 100%;
+}
+
+.pane-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) var(--s6) var(--s4);
+}
+.pane-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--t-h2);
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.pane-heading-actions { display: flex; align-items: center; gap: var(--s3); }
+.result-count { color: var(--ink-muted); font-size: var(--t-meta); }
+.list-refresh {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color .15s;
+}
+.list-refresh:hover { color: var(--ink); background: var(--hover); }
+.list-refresh:disabled { cursor: wait; color: var(--accent); }
+.list-refresh.spinning svg { animation: spin .8s linear infinite; }
+
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 var(--s5) var(--s3);
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--sidebar);
+  color: var(--ink-muted);
+  transition: border-color .15s, background .15s;
+}
+.search-input:focus-within { background: var(--raised); border-color: var(--accent); }
+.search-input input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--t-ui);
+}
+.search-input input::placeholder { color: var(--ink-muted); }
+.search-input button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.search-input button:hover { color: var(--accent); }
+
+.article-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--s4) var(--s5); }
+
+.article-card {
+  position: relative;
+  margin: 0 6px;
+  padding: 10px 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background .12s;
+}
+.article-card:hover { background: var(--hover); }
+.article-card.selected {
+  background: var(--accent-wash);
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s2);
+  color: var(--ink-muted);
+  font-size: var(--t-label);
+}
+.card-meta span {
+  overflow: hidden;
+  color: var(--ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-meta time { flex: 0 0 auto; }
+
+.card-title-row { display: flex; align-items: flex-start; gap: var(--s2); }
+.card-title-row h3 {
+  flex: 1;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--t-card);
+  font-weight: 510;
+  letter-spacing: -.01em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+/* Fade the title only. Dimming the whole card muddies the body copy. Now that
+   no left strip marks unread, this is the sole read/unread signal, so it uses a
+   real ink step (5.1:1 worst case) rather than a translucent wash. The selected
+   card keeps full ink — it is where you are, read or not. */
+.article-card.read:not(.selected) h3 { color: var(--ink-muted); font-weight: 400; }
+
+.star-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s, color .15s;
+}
+.article-card:hover .star-icon, .star-icon:focus-visible { opacity: 1; }
+.star-icon.active { color: var(--ink); opacity: 1; }
+.star-icon:hover { color: var(--accent-hot); }
+
+/* Summary is content, not metadata — `--ink-soft`, not `--ink-muted`. */
+.article-card > p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: var(--s2) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--t-body);
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.saved-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--s3);
+  color: var(--ink-muted);
+  font-size: var(--t-label);
+}
+
+.loading-state, .empty-state {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 280px;
+  color: var(--ink-muted);
+  font-size: var(--t-ui);
+  text-align: center;
+}
+/* `justify-content` is not redundant with the shared `place-items` above: that
+   is grid shorthand, and switching to flex here leaves the main axis at
+   flex-start, which pinned the spinner and its label to the left edge. */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+}
+
+/* Foot of the list: the paging sentinel, and its manual fallback. */
+.list-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s6) 0;
+  color: var(--ink-muted);
+  font-size: var(--t-ui);
+}
+.list-more-button {
+  padding: 5px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  color: var(--ink-soft);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--t-ui);
+  cursor: pointer;
+  transition: color .15s, background .15s;
+}
+.list-more-button:hover { background: var(--hover); color: var(--ink); }
+.empty-state { gap: var(--s2); padding: var(--s7); }
+.empty-state svg { color: var(--rule-strong); }
+.empty-state strong {
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--t-sub);
+  font-weight: 600;
+}
+
+/* --- Reader -------------------------------------------------------------- */
+
+.reader-column {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  timeline-scope: --read;
+}
+.reader-pane {
+  height: 100%;
+  padding-top: var(--chrome-h);
+  overflow-y: auto;
+  scroll-timeline-name: --read;
+  scroll-timeline-axis: block;
+}
+
+/* Chrome sits outside the scroller so article text never slides underneath an
+   invisible hit target. No bottom rule — it should read as part of the page,
+   not as a toolbar bolted above it. */
+.reader-chrome {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--chrome-h);
+  background: var(--paper);
+}
+.reader-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5);
+  height: 100%;
+  padding: 0 var(--s6);
+}
+.reader-top-actions { display: flex; align-items: center; gap: var(--s1); }
+
+.back-button {
+  display: none;
+  align-items: center;
+  gap: var(--s1);
+  padding: 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--t-ui);
+}
+.back-button:hover { color: var(--accent-deep); }
+
+.reader-icon-button, .reader-ai-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r);
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color .15s, background .15s;
+}
+.reader-icon-button { width: 28px; }
+.reader-ai-button {
+  gap: var(--s2);
+  padding: 0 8px;
+  color: var(--ink-soft);
+  font-size: var(--t-meta);
+}
+.reader-icon-button:hover, .reader-ai-button:hover { color: var(--ink); background: var(--hover); }
+.reader-icon-button.active { color: var(--ink); background: var(--hover); }
+.reader-icon-button:disabled { cursor: default; opacity: .28; }
+.reader-icon-button:disabled:hover { color: var(--ink-muted); background: transparent; }
+/* Stepping is navigation, not an article action — kept as its own pair. */
+
+/* Reading progress stays attached to the reader. */
+.reader-progress {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .reader-progress { animation: read-progress linear both; animation-timeline: --read; }
+}
+
+.reader-article {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--s10) var(--s9) var(--s10);
+  hanging-punctuation: first last;
+}
+.reader-article.reader-width-narrow { max-width: 620px; }
+.reader-article.reader-width-comfortable { max-width: 720px; }
+.reader-article.reader-width-wide { max-width: 860px; }
+
+.reader-source {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+}
+.reader-article h1 {
+  margin: 8px 0 10px;
+  color: var(--ink);
+  font-size: var(--t-h1);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.original-title { margin: 0 0 var(--s2); color: var(--ink-muted); font-size: var(--t-ui); }
+.reader-authors { margin: 0; color: var(--ink-soft); font-size: var(--t-body); }
+.reader-divider { width: 100%; height: 1px; margin: var(--s6) 0 var(--s5); background: var(--rule); }
+
+.reader-actions-row { display: flex; flex-wrap: wrap; gap: var(--s5); margin-bottom: var(--s6); }
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--t-ui);
+}
+.text-action:hover, .text-action.active { color: var(--accent-deep); }
+.text-action:disabled { cursor: wait; opacity: .6; }
+.translation-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0 0 var(--s5);
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+}
+
+.reader-body { color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+.reader-body[data-font='serif'] { font-family: var(--serif); font-size: 18px; line-height: 1.75; }
+.reader-body[data-font='sans'] { font-family: var(--sans); }
+.reader-body p { margin: 0 0 1.2em; }
+
+/* Interleaved 原文/译文. The source stays the primary voice (full ink); the
+   translation sits directly under it, marked by a hairline in the margin rather
+   than a background tint — a tint on every other paragraph turns a long abstract
+   into stripes. The two lines are grouped so the pair never breaks across a
+   column or a page. */
+.bilingual-pair {
+  margin: 0 0 1.4em;
+  break-inside: avoid;
+}
+.bilingual-pair .source-line { margin: 0 0 .35em; }
+.bilingual-pair .translated-line {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  background: var(--sidebar);
+  color: var(--ink-soft);
+}
+.muted-body { color: var(--ink-soft); }
+.section-label {
+  margin: var(--s8) 0 var(--s4);
+  color: var(--ink-muted);
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+  font-weight: 510;
+}
+.section-label::after {
+  display: block;
+  margin-top: var(--s2);
+  height: 1px;
+  background: var(--rule);
+  content: '';
+}
+
+.reader-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  margin-top: var(--s8);
+  padding-top: var(--s6);
+  border-top: 1px solid var(--rule);
+}
+.original-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 4px 10px;
+  border-radius: var(--r);
+  color: var(--accent);
+  font-size: var(--t-ui);
+  text-decoration: none;
+}
+.original-button:hover { background: var(--accent-wash); }
+
+/* 上一篇 sits above the article header, 下一篇 below the text — one at each end,
+   in reading order. Both are quiet: at 13px they read as machinery, not as a
+   competing headline. */
+.step-up {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+  padding: 0;
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--t-ui);
+  cursor: pointer;
+  transition: color .15s;
+}
+.step-up:hover { color: var(--accent-deep); }
+.step-up:hover svg { transform: translateX(-3px); }
+.step-up svg { transition: transform .18s var(--ease); }
+
+.step-down {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  width: 100%;
+  margin-top: var(--s8);
+  padding: var(--s5) 0 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.step-down-label {
+  flex: 0 0 auto;
+  color: var(--ink-muted);
+  font-family: var(--sans);
+  font-size: var(--t-meta);
+}
+.step-down-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.step-down svg { align-self: center; color: var(--ink-muted); transition: transform .18s var(--ease), color .18s; }
+.step-down:hover .step-down-title { color: var(--accent-deep); }
+.step-down:hover svg { color: var(--accent); transform: translateX(3px); }
+
+.reader-placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  padding: var(--s7);
+  color: var(--ink-muted);
+  text-align: center;
+}
+.reader-placeholder svg { color: var(--rule-strong); }
+.reader-placeholder h2 {
+  margin: var(--s4) 0 var(--s2);
+  color: var(--ink-soft);
+  font-size: var(--t-sub);
+  font-weight: 600;
+}
+.reader-placeholder p { margin: 0; font-size: var(--t-ui); }
+
+/* --- Independent pane controls ------------------------------------------ */
+
+.layout-controls { display: inline-flex; align-items: center; gap: 2px; }
+.list-layout-controls { display: none; }
+.pane-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.pane-toggle.active { color: var(--ink-soft); }
+.pane-toggle:hover { color: var(--ink); background: var(--hover); }
+
+/* Only exists once the sidebar becomes a drawer — see the 860px breakpoint. */
+.sidebar-scrim { display: none; }
+
+/* --- Assistant ----------------------------------------------------------- */
+
+.assistant-panel {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 100vw);
+  height: 100vh;
+  padding: var(--s6) var(--s5);
+  background: var(--paper);
+  border-left: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+.drawer-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s4); }
+.drawer-title { display: flex; align-items: center; gap: var(--s2); color: var(--ink-muted); }
+.drawer-title h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.drawer-heading > button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+}
+.drawer-heading > button:hover { color: var(--accent); background: var(--hover); }
+
+.assistant-context {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s7) 0 var(--s5);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.assistant-context span, .assistant-suggestions > span, .assistant-answer > span {
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+}
+.assistant-context strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--t-body);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.assistant-suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s3); }
+.assistant-suggestions > span { width: 100%; }
+.assistant-suggestions button {
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: var(--t-meta);
+}
+.assistant-suggestions button:hover { color: var(--ink); background: var(--hover); }
+.assistant-answer {
+  overflow-y: auto;
+  margin-top: var(--s6);
+  padding: var(--s4);
+  border-radius: var(--r);
+  background: var(--sidebar);
+  color: var(--ink);
+  font-size: var(--t-body);
+  line-height: 1.7;
+}
+.assistant-answer p { margin: var(--s2) 0 0; white-space: pre-wrap; }
+.assistant-error { margin: var(--s4) 0 0; color: var(--danger); font-size: var(--t-meta); line-height: 1.6; }
+.assistant-form { display: grid; gap: var(--s3); margin-top: auto; padding-top: var(--s5); }
+.assistant-form textarea {
+  resize: vertical;
+  min-height: 84px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  outline: 0;
+  color: var(--ink);
+  background: var(--sidebar);
+  font-size: var(--t-ui);
+  line-height: 1.6;
+}
+.assistant-form textarea:focus { border-color: var(--accent); background: var(--raised); }
+.ai-disclaimer { margin: var(--s3) 0 0; color: var(--ink-muted); font-size: var(--t-label); line-height: 1.6; }
+
+/* --- Modals -------------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s5);
+  background: rgba(15, 15, 15, .4);
+}
+.settings-modal, .feed-manager-modal {
+  background: var(--paper);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.settings-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  height: min(620px, calc(100vh - var(--s8)));
+  max-height: calc(100vh - var(--s8));
+  overflow: hidden;
+  padding: 0;
+}
+.settings-modal > .drawer-heading {
+  flex: 0 0 auto;
+  padding: var(--s6) var(--s7);
+  border-bottom: 1px solid var(--rule);
+}
+.settings-layout {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 192px minmax(0, 1fr);
+  min-height: 0;
+}
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s5) var(--s3);
+  background: var(--sidebar);
+  border-right: 1px solid var(--rule);
+}
+.settings-tabs-label {
+  margin: 0 var(--s3) var(--s2);
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+  font-weight: 510;
+}
+.settings-tab {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 58px;
+  padding: var(--s3);
+  border: 0;
+  border-radius: var(--r);
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.settings-tab > span { display: grid; gap: 2px; min-width: 0; }
+.settings-tab strong { color: inherit; font-size: var(--t-ui); font-weight: 600; }
+.settings-tab small { color: var(--ink-muted); font-size: var(--t-label); line-height: 1.45; }
+.settings-tab:hover { color: var(--ink); background: var(--hover); }
+.settings-tab.active {
+  color: var(--ink);
+  background: var(--hover);
+}
+.settings-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.settings-tabs-note {
+  margin: auto var(--s3) 0;
+  color: var(--ink-muted);
+  font-size: var(--t-label);
+  line-height: 1.55;
+}
+.settings-content {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s7);
+}
+.settings-content-heading {
+  padding-bottom: var(--s5);
+  border-bottom: 1px solid var(--rule);
+}
+.settings-content-heading h3 {
+  margin: var(--s2) 0 var(--s1);
+  color: var(--ink);
+  font-size: var(--t-sub);
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.settings-content-heading p { margin: 0; color: var(--ink-muted); font-size: var(--t-meta); }
+.settings-page .settings-group { margin-top: var(--s5); }
+.settings-modal > .settings-error { flex: 0 0 auto; margin: 0; padding: 0 var(--s7) var(--s3); }
+.settings-modal > .settings-actions {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.feed-manager-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(740px, 100%);
+  max-height: min(780px, calc(100vh - var(--s8)));
+  padding: var(--s7);
+}
+.feed-manager-intro { margin: var(--s5) 0 0; color: var(--ink-soft); font-size: var(--t-ui); line-height: 1.75; }
+.feed-manager-import-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s6);
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+}
+.feed-import-button, .feed-add-button, .feed-remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  border: 0;
+  cursor: pointer;
+  font-size: var(--t-ui);
+}
+.feed-import-button {
+  padding: 5px 10px;
+  border-radius: var(--r);
+  color: var(--ink);
+  background: var(--hover);
+}
+.feed-import-button:hover { background: var(--press); }
+.feed-import-button input { display: none; }
+.feed-add-form {
+  display: grid;
+  grid-template-columns: minmax(110px, .7fr) minmax(200px, 1.3fr) minmax(90px, .6fr) auto;
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+.feed-add-form input {
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  outline: 0;
+  color: var(--ink);
+  background: var(--sidebar);
+  font-size: var(--t-ui);
+}
+.feed-add-form input:focus { border-color: var(--accent); background: var(--raised); }
+.feed-add-form input::placeholder { color: var(--ink-muted); }
+.feed-add-button {
+  padding: 6px 12px;
+  border-radius: var(--r);
+  color: #fff;
+  background: var(--accent);
+}
+.feed-add-button:hover { background: var(--accent-hot); }
+.feed-add-button:disabled, .feed-import-button:has(input:disabled), .feed-remove-button:disabled {
+  cursor: wait;
+  opacity: .5;
+}
+.feed-manager-feedback { min-height: 18px; margin: var(--s3) 0 0; color: var(--olive); font-size: var(--t-meta); line-height: 1.6; }
+.feed-manager-feedback.error { color: var(--danger); }
+.feed-manager-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s5);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.feed-select-all { display: inline-flex; align-items: center; gap: var(--s2); color: var(--ink-soft); font-size: var(--t-meta); }
+.feed-select-all input, .feed-manager-row input { accent-color: var(--accent); }
+.feed-manager-count { color: var(--ink-muted); font-size: var(--t-meta); }
+.feed-remove-button { margin-left: auto; padding: 0; color: var(--danger); background: transparent; }
+.feed-remove-button:not(:disabled):hover { color: var(--accent-hot); }
+.feed-manager-list { min-height: 0; overflow-y: auto; }
+.feed-manager-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  padding: 10px 8px;
+  border-radius: var(--r);
+}
+.feed-manager-row.selected { background: var(--accent-wash); }
+.feed-manager-row > input { flex: 0 0 auto; }
+.feed-manager-row-main { display: grid; flex: 1; min-width: 0; gap: var(--s1); }
+.feed-manager-row-main strong {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--t-ui-lg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-manager-row-main small {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-manager-row em { flex: 0 0 auto; color: var(--ink-muted); font-size: var(--t-meta); font-style: normal; }
+
+.feed-manager-row-meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--s4);
+}
+/* The folder, shown on every row — the whole point of the complaint. */
+.feed-category-tag {
+  padding: 1px 7px;
+  border-radius: 4px;
+  color: var(--ink-soft);
+  background: var(--hover);
+  font-size: var(--t-label);
+  white-space: nowrap;
+}
+.feed-category-tag.none { color: var(--ink-muted); background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+
+.feed-edit-button {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: var(--s1);
+  border: 0;
+  color: var(--ink-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color .15s;
+}
+.feed-edit-button:hover { color: var(--accent); }
+.feed-edit-button:disabled { cursor: wait; opacity: .5; }
+
+.feed-edit-form {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+.feed-edit-form input {
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  outline: 0;
+  color: var(--ink);
+  background: var(--sidebar);
+  font-size: var(--t-ui);
+}
+.feed-edit-form input:focus { border-color: var(--accent); background: var(--raised); }
+/* The address spans the row under the two fields: not editable (the feed id is
+   derived from it), but worth seeing while renaming. */
+.feed-edit-form small {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--t-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.feed-edit-actions { display: flex; gap: var(--s3); }
+.feed-edit-save, .feed-edit-cancel {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: var(--t-ui);
+  cursor: pointer;
+}
+.feed-edit-save { color: #fff; background: var(--accent); }
+.feed-edit-save:hover { background: var(--accent-hot); }
+.feed-edit-save:disabled { cursor: wait; opacity: .5; }
+.feed-edit-cancel { color: var(--ink-muted); }
+.feed-edit-cancel:hover { color: var(--ink); }
+
+.feed-move-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  font-size: var(--t-ui);
+  cursor: pointer;
+}
+.feed-move-button:not(:disabled):hover { color: var(--accent-deep); }
+.feed-move-button:disabled { cursor: not-allowed; opacity: .5; }
+/* `margin-left: auto` now belongs to the move button, which comes first. */
+.feed-remove-button { margin-left: 0; }
+.feed-manager-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s9) var(--s5);
+  color: var(--ink-muted);
+  font-size: var(--t-ui);
+  text-align: center;
+}
+.feed-manager-empty strong { color: var(--ink-soft); font-size: var(--t-sub); }
+.feed-manager-busy { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s3); color: var(--ink-muted); font-size: var(--t-meta); }
+
+.settings-group { display: grid; gap: var(--s1); margin-top: var(--s7); }
+.settings-label {
+  color: var(--ink-muted);
+  font-size: var(--t-meta);
+  font-weight: 510;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.setting-row > span { display: grid; gap: var(--s1); }
+.setting-row strong { color: var(--ink); font-size: var(--t-ui-lg); font-weight: 500; }
+.setting-row small { color: var(--ink-muted); font-size: var(--t-meta); line-height: 1.5; }
+.setting-row select {
+  padding: 5px 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  color: var(--ink);
+  background: var(--sidebar);
+  font-size: var(--t-ui);
+}
+.settings-field {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.settings-field-label {
+  color: var(--ink);
+  font-size: var(--t-ui-lg);
+  font-weight: 500;
+}
+.settings-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  outline: 0;
+  color: var(--ink);
+  background: var(--sidebar);
+  font-size: var(--t-ui);
+}
+.settings-field input:focus { border-color: var(--accent); background: var(--raised); }
+.settings-field input::placeholder { color: var(--ink-muted); }
+.settings-field small { color: var(--ink-muted); font-size: var(--t-meta); line-height: 1.5; }
+.toggle {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--rule-strong);
+  cursor: pointer;
+  transition: background .18s;
+}
+.toggle span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .18s var(--ease);
+}
+.toggle.on { background: var(--accent); }
+.toggle.on span { transform: translateX(14px); }
+
+/* Pinned to the modal's bottom edge: the settings list is taller than most
+   viewports, and the save button must never be the thing you have to scroll for. */
+.settings-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s5);
+  margin: var(--s7) calc(var(--s7) * -1) 0;
+  padding: var(--s5) var(--s7);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.settings-error { margin: var(--s4) 0 0; color: var(--danger); font-size: var(--t-meta); }
+.ghost-button, .primary-button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--r);
+  cursor: pointer;
+  font-size: var(--t-ui);
+}
+.ghost-button { color: var(--ink-soft); background: transparent; }
+.ghost-button:hover { color: var(--ink); background: var(--hover); }
+.primary-button { color: #fff; background: var(--accent); font-weight: 510; }
+.primary-button:hover { background: var(--accent-hot); }
+.primary-button:disabled { cursor: wait; opacity: .6; }
+.full-width { width: 100%; }
+
+/* --- Toast, login -------------------------------------------------------- */
+
+.error-toast {
+  position: fixed;
+  z-index: 30;
+  right: var(--s5);
+  bottom: var(--s5);
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  max-width: min(430px, calc(100vw - var(--s8)));
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r);
+  color: var(--danger);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-size: var(--t-ui);
+  line-height: 1.55;
+}
+.error-toast button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.login-screen, .splash-screen { display: grid; place-items: center; min-height: 100vh; background: var(--canvas); }
+.splash-screen { align-content: center; color: var(--ink-muted); font-size: var(--t-ui); }
+.login-panel {
+  width: min(390px, calc(100vw - var(--s8)));
+  padding: var(--s8) var(--s7) var(--s6);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.login-panel h1 {
+  margin: 0 0 var(--s3);
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.login-intro { margin: 0; color: var(--ink-soft); font-size: var(--t-ui-lg); line-height: 1.8; }
+.login-form { display: grid; gap: var(--s4); margin-top: var(--s7); }
+.login-form label { display: grid; gap: var(--s2); color: var(--ink-soft); font-size: var(--t-ui); }
+.login-form input {
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  outline: 0;
+  color: var(--ink);
+  background: var(--sidebar);
+  font-size: var(--t-body);
+}
+.login-form input:focus { border-color: var(--accent); background: var(--raised); }
+.form-error { margin: 0; color: var(--danger); font-size: var(--t-meta); }
+.setup-notice {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s6);
+  padding: var(--s3);
+  border-radius: var(--r);
+  background: var(--olive-wash);
+  color: var(--olive);
+  font-size: var(--t-meta);
+  line-height: 1.6;
+}
+.login-footnote { margin: var(--s6) 0 0; color: var(--ink-muted); font-size: var(--t-label); text-align: center; line-height: 1.6; }
+
+/* --- Narrow ------------------------------------------------------------- */
+
+@media (max-width: 1040px) {
+  .reading-columns { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+  .reader-article { padding-left: var(--s7); padding-right: var(--s7); }
+}
+
+/* Below this the sidebar stops being a column and becomes a slide-over, so the
+   list and reader keep usable widths. The grid must drop to a single column at
+   the same time: a fixed-position sidebar is no longer a grid item, so with two
+   columns declared the workspace would land in the 0-width first one. */
+@media (max-width: 860px) {
+  .app-shell,
+  .app-shell[data-sidebar-open='false'] { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { display: none; }
+  .app-shell[data-sidebar-open='true'] .sidebar {
+    position: fixed;
+    z-index: 12;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: var(--rail);
+    box-shadow: 8px 0 28px rgb(0 0 0 / .18);
+  }
+  /* Tapping outside the drawer closes it. */
+  .sidebar-scrim {
+    position: fixed;
+    z-index: 11;
+    inset: 0;
+    display: block;
+    border: 0;
+    padding: 0;
+    background: rgba(15, 15, 15, .35);
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 620px) {
+  .reading-columns, [data-list-open='false'] .reading-columns { grid-template-columns: minmax(0, 1fr); }
+  .reader-column { position: absolute; z-index: 5; inset: 0; display: none; }
+  .app-shell.has-reader .reader-column { display: block; }
+  .back-button { display: inline-flex; }
+  /* Without these the flex row squeezed "返回列表" to 42px wide and 72px tall —
+     the label wrapped one character per line. */
+  .back-button { flex: none; white-space: nowrap; }
+  /* Icon only: the label was the other half of the overflow, and a phone has no
+     room for both it and the article actions. The title attribute still says it. */
+  .reader-ai-button { width: 30px; padding: 0; }
+  .reader-ai-button span { display: none; }
+  .reader-article { padding: var(--s7) var(--s5) var(--s9); }
+  .reader-body { font-size: 16px; }
+  .list-inner { min-width: 0; }
+  .pane-heading { padding: var(--s6) var(--s5) var(--s3); }
+  .search-input { margin: 0 var(--s5) var(--s3); }
+  .list-filters { margin: 0 var(--s5) var(--s2); }
+  .article-list { padding: 0 var(--s3) var(--s5); }
+  .assistant-panel { width: 100vw; }
+  .feed-manager-modal { width: 100%; height: 100%; max-height: none; padding: var(--s6); }
+  .feed-add-form { grid-template-columns: 1fr; gap: var(--s3); }
+  .feed-add-button { justify-self: start; }
+  .feed-manager-import-row { align-items: flex-start; flex-direction: column; gap: var(--s2); }
+  .feed-manager-row em { display: none; }
+  .settings-modal {
+    width: 100%;
+    height: calc(100vh - var(--s5) * 2);
+    max-height: calc(100vh - var(--s5) * 2);
+  }
+  .settings-modal > .drawer-heading { padding: var(--s5); }
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-tabs {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .settings-tabs-label, .settings-tabs-note { display: none; }
+  .settings-tab { flex: 0 0 auto; width: auto; min-width: 112px; min-height: 0; padding: var(--s3); }
+  .settings-tab small { display: none; }
+  .settings-content { padding: var(--s5); }
+  .settings-modal > .settings-error { padding-right: var(--s5); padding-left: var(--s5); }
+  .settings-modal > .settings-actions { padding-right: var(--s5); padding-left: var(--s5); }
+  /* On phones, selecting an article navigates to the reader. Desktop list
+     visibility never hides the only way to browse articles on a phone. */
+  .app-shell[data-list-open='false'] .list-inner { visibility: visible; transition-delay: 0s; }
+  .app-shell.has-reader .list-inner { visibility: hidden; transition-delay: 0s; }
+  .list-layout-controls { display: flex; }
+  .pane-toggle-list { display: none; }
+  .reader-topbar { gap: 8px; padding: 0 16px; }
+  .pane-toggle { width: 32px; height: 36px; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
